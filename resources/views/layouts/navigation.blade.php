@@ -29,7 +29,7 @@
     </x-nav-link>
     <x-nav-link :href="route('leveranciers.index')"
             :active="request()->routeIs('leveranciers.*')">
-    Overzicht Leveranciers
+    Wijzigen Leveranciers
 </x-nav-link>
 
 </div>

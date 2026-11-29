@@ -9,14 +9,27 @@ use Illuminate\Http\Request;
 class LeverancierController extends Controller
 {
     // Toont het overzicht van alle leveranciers
-    public function index()
-    {
-        $model = new Leverancier();
+    
 
-        $leveranciers = $model->getOverzichtLeveranciers();
+public function index()
+{
+    $model = new Leverancier();
 
-        return view('leverancier.index', compact('leveranciers'));
-    }
+    $pagina = max(1, request()->query('page', 1));
+
+    $leveranciers = $model->getOverzichtLeveranciers($pagina);
+
+    $totaalLeveranciers = DB::table('leverancier')->count();
+    $totaalPaginas = ceil($totaalLeveranciers / 4);
+
+    return view('leverancier.index', compact(
+        'leveranciers',
+        'pagina',
+        'totaalPaginas'
+    ));
+}
+
+
     // Overzicht van producten van één leverancier
 public function show($leverancierId)
 {
@@ -106,4 +119,57 @@ public function store(Request $request, $leverancierId, $productId)
             'producten'
         ));
     }
+
+public function details($leverancierId)
+{
+    $model = new Leverancier();
+
+    $leverancier = $model->getLeverancierById($leverancierId);
+
+    if (!$leverancier) {
+        abort(404);
+    }
+
+    return view('leverancier.details', compact('leverancier'));
+}
+public function edit($leverancierId)
+{
+    $model = new Leverancier();
+
+    $leverancier = $model->getLeverancierById($leverancierId);
+
+    if (!$leverancier) {
+        abort(404);
+    }
+
+    return view('leverancier.wijzigen', compact('leverancier'));
+}
+
+public function update(Request $request, $leverancierId)
+{
+    $validated = $request->validate([
+        'Naam' => 'required|string|max:100',
+        'ContactPersoon' => 'required|string|max:100',
+        'LeverancierNummer' => 'required|string|max:50',
+        'Mobiel' => 'required|string|max:20',
+        'Straat' => 'required|string|max:100',
+        'Huisnummer' => 'required|string|max:10',
+        'Postcode' => 'required|string|max:10',
+        'Stad' => 'required|string|max:100',
+    ]);
+
+    $model = new Leverancier();
+
+    $resultaat = $model->wijzigLeverancier($leverancierId, $validated);
+
+    if (!$resultaat) {
+        return redirect()->route('leverancier.edit', $leverancierId)
+            ->with('error', 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens');
+    }
+
+    return redirect()->route('leverancier.edit', $leverancierId)
+        ->with('success', 'De wijzigingen zijn doorgevoerd');
+}
+
+
 }
