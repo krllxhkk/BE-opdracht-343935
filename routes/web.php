@@ -44,6 +44,12 @@ Route::get('/magazijn/{productId}/allergenen', [AllergeenController::class, 'sho
 Route::get('/leveranciers', [LeverancierController::class, 'index'])
     ->middleware(['auth', 'role'])
     ->name('leveranciers.index');
+    Route::get('/leveranciers/{leverancierId}/details', [LeverancierController::class, 'details'])
+    ->name('leverancier.details');
+    Route::get('/leveranciers/{leverancierId}/wijzigen', [LeverancierController::class, 'edit'])
+    ->name('leverancier.edit');
+    Route::put('/leveranciers/{leverancierId}/wijzigen', [LeverancierController::class, 'update'])
+    ->name('leverancier.update');
 
 // Producten van een leverancier
 Route::get('/leveranciers/{leverancierId}/producten', [LeverancierController::class, 'show'])
