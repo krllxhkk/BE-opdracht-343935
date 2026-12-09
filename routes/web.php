@@ -11,6 +11,14 @@ use App\Http\Controllers\LeverancierController;
 Route::get('/', function () {
     return view('welcome');
 });
+    // Overzicht van producten met allergenen
+    Route::get('/allergenen', [AllergeenController::class, 'overzicht'])
+        ->middleware('role')
+        ->name('allergenen.overzicht');
+ // Leveranciersgegevens van een product met allergenen
+Route::get('/allergenen/leverancier/{productId}', [AllergeenController::class, 'leverancier'])
+    ->middleware('role')
+    ->name('allergenen.leverancier');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
